@@ -21,7 +21,7 @@ action that serves them without any of the ways this usually goes wrong.
 ## Requirements
 
 - PHP 8.3+
-- `rasuvaeff/yii3-filestorage` ^0.10, plus a store backend
+- `rasuvaeff/yii3-filestorage` ^0.11, plus a store backend
 - `rasuvaeff/yii3-filestorage-db` — for `ScopedFileResolverInterface`, which
   this package needs and does not provide
 - `yiisoft/http` ^1.2, a PSR-17 implementation and a PSR-20 clock
@@ -92,7 +92,7 @@ private stores the moment this package is installed, because core declares
 | **Conditional requests are answered before the store is opened** | A `304` costs one metadata read — for a rendition too: it is never generated to answer one. It also means a client with a current copy still gets `304` when the object itself has gone |
 | **`If-Modified-Since` confirms only an inline response** | The validator carries the disposition so a policy change cannot leave a cached `inline` behind; a date carries nothing of the kind. A client revalidating an attachment by date alone gets a `200`, never a `304` that would keep an old `inline` copy. `If-None-Match` works for both |
 | **Active content is an attachment whatever the policy says** | HTML, SVG, XML, JavaScript, feeds and friends served inline from your origin are stored XSS. The list is core's configured `Mime\ActiveMediaTypes` — one instance for the whole family, the same one presigned URLs and `filestorage:check` use — with your `activeMediaTypes.extra` added and `allowInline` (PDF) taken out; any `*/*+xml` type is on it. The action reads it from the `DeliveryPolicyRegistry`, never from a list of its own. `nosniff` stops a browser from finding one where the media type says there is none |
-| **The media type is normalized once, before anything reads it** | CR, LF and NUL are stripped before the type is matched against the active list, put in the validator and written to `Content-Type`. Deciding on the raw value and cleaning only at the header is how a stored `text/ht\r\nml` misses the list and still arrives as `text/html`, inline |
+| **The type and the disposition come from core together** | `DeliveryOptions` carries a type fit for a header and says whether the file is a download. A stored value that is not a media type (`text/ht\r\nml`) is not cleaned into one: it is an opaque download. This package has no second say, so the two cannot disagree |
 | **A token minted for a variant is not served the original** | The variant is inside the signature so a thumbnail URL cannot be replayed for the full-resolution file |
 
 ## Uploading
@@ -124,7 +124,7 @@ The statuses are the honest ones:
 | Stored | `201` + JSON (`id`, `originalName`, `size`, `mimeType`) |
 | Over the group's size limit, the spool cap, or PHP's own size limits — anything carrying core's `SizeLimitExceededException` | `413` |
 | A media type the group does not accept | `415` |
-| Anything else the client sent wrong (missing key, multi-upload array, partial upload, other policy violations) | `400` |
+| Anything else the client sent wrong (missing key, multi-upload array, partial upload, a body that stops before its end, other policy violations) | `400` |
 | PHP upload errors no client can fix (missing/unwritable tmp dir) | `500` |
 
 `Validation\FileRule` (+ its handler) does the same checks at form level, for
@@ -138,7 +138,7 @@ authoritative checks still run in `Storage::add()`, because a client's
 
 `Derivatives::urlFor()` in `rasuvaeff/yii3-filestorage-images` mints variant
 tokens for the same private-store reason the core mints original ones. This
-package serves them: install `-images` (0.9+ on core ^0.10) and the core's
+package serves them: install `-images` (0.11+) and the core's
 `DerivativeResolverInterface` contract gets an implementation (`Derivatives`
 itself), which the action picks up as an optional dependency — the wiring needs
 nothing beyond installing both packages.
@@ -230,7 +230,7 @@ take `ProxyUrlGeneratorInterface` from the container, unpinned:
 | Facade | Scope-pinned link outside a request |
 |---|---|
 | `Derivatives::urlFor()`, `Srcset::for()` (`yii3-filestorage-images` 0.9+) | `$derivatives->withProxyUrls($this->urls->forScope($tenantId))` — the same facade minting through the pinned generator; pass that facade to `Srcset::for()` |
-| core `Storage::urlFor()` | `$storage->withProxyUrls($this->urls->forScope($tenantId))->urlFor($file)` — on the concrete `Storage` (core 0.10+) and on `-db`'s `DeduplicatingStorage` (0.4+), not on `StorageInterface`; or call the pinned generator directly, as above |
+| core `Storage::urlFor()` | `$storage->withProxyUrls($this->urls->forScope($tenantId))->urlFor($file)` — on any facade that implements core's `Url\ProxyUrlAwareStorageInterface`: `Storage`, `-db`'s `DeduplicatingStorage`, `-images`' `ImageMetadataStorage`, stacked or not; or call the pinned generator directly, as above |
 
 The alternative is entering the tenant's context in the job so the provider
 answers it — then every facade works unchanged.

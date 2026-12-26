@@ -22,7 +22,6 @@ use Rasuvaeff\Yii3Filestorage\Store\StoreRegistry;
 use Rasuvaeff\Yii3Filestorage\Url\SignedPayload;
 use Rasuvaeff\Yii3Filestorage\Url\UrlSignerInterface;
 use Rasuvaeff\Yii3FilestorageWeb\Http\FileResponseFactory;
-use Rasuvaeff\Yii3FilestorageWeb\Http\MediaType;
 use Yiisoft\Http\Header;
 use Yiisoft\Http\Status;
 use Yiisoft\Router\CurrentRoute;
@@ -159,14 +158,8 @@ final readonly class FileDownloadAction implements RequestHandlerInterface
         // stores: it stores the response, disposition included.
         $options = $this->deliveryPolicies->optionsFor($file);
 
-        // Normalized once, here, and not again where the header is written:
-        // deciding on the raw type and cleaning only on the way out is how a
-        // stored `text/ht\r\nml` misses the active-type lookup and is then
-        // emitted as `text/html`, inline. {@see MediaType}. The options
-        // already asked the list about the raw type; asking again about the
-        // normalized one is what catches that.
-        $mediaType = MediaType::headerSafe($options->responseMediaType);
-        $inline = !$options->forceDownload && !$this->active($mediaType);
+        $mediaType = $options->responseMediaType;
+        $inline = !$options->forceDownload;
 
         $etag = $this->etag($file, $mediaType, $inline);
         if ($this->isCurrent($request, $etag, $file->updatedAt, $inline)) {
@@ -186,7 +179,6 @@ final readonly class FileDownloadAction implements RequestHandlerInterface
             store: $store,
             stream: $stream,
             options: $options,
-            inline: $inline,
             rangeHeader: $this->rangeHeader($request, $etag, $file->updatedAt),
         );
 
@@ -217,10 +209,10 @@ final readonly class FileDownloadAction implements RequestHandlerInterface
         // Unknown preset — or a rendition the installation cannot produce —
         // surfaces from the resolver as a FilestorageException, which handle()
         // already maps to 404.
-        $descriptor = $this->derivatives->descriptor($variant);
+        $descriptor = $this->derivatives->descriptor($file, $variant);
         $options = $this->deliveryPolicies->optionsForVariant($file, $descriptor);
-        $mediaType = MediaType::headerSafe($options->responseMediaType);
-        $inline = !$options->forceDownload && !$this->active($mediaType);
+        $mediaType = $options->responseMediaType;
+        $inline = !$options->forceDownload;
 
         // Everything the validator needs comes from the descriptor, so the
         // conditional answer is given before `stream()` — which may have to
@@ -241,16 +233,10 @@ final readonly class FileDownloadAction implements RequestHandlerInterface
             store: null,
             stream: $stream,
             options: $options,
-            inline: $inline,
             rangeHeader: $this->rangeHeader($request, $etag, $file->updatedAt),
         );
 
         return $this->validators($response, $etag, $file)->withHeader(Header::X_CONTENT_TYPE_OPTIONS, 'nosniff');
-    }
-
-    private function active(string $mediaType): bool
-    {
-        return $this->deliveryPolicies->activeMediaTypes()->contains($mediaType);
     }
 
     /**

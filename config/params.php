@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use Rasuvaeff\Yii3FilestorageWeb\Action\FileDownloadAction;
-
 return [
     'rasuvaeff/yii3-filestorage-web' => [
         // Must contain {token}. Keep it in step with the route you register —
@@ -29,7 +27,4 @@ return [
     // empty `commands` array is not free: it makes a third vendor package claim
     // that top-level key, so the family's merge then depends on the runner's
     // recursive `params` merge for a contribution worth nothing.
-    // Registered so `FileDownloadAction` can be referenced from a route file
-    // without the application having to construct it.
-    'rasuvaeff/yii3-filestorage-web/action' => FileDownloadAction::class,
 ];

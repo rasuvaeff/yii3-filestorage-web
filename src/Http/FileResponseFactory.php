@@ -45,6 +45,9 @@ final readonly class FileResponseFactory
     ) {}
 
     /**
+     * The type and the disposition are both the options': core decides them
+     * together, active content included, and there is no second say here.
+     *
      * @param StoreInterface|null $store The store the body came from, for the
      *        range-capability question. Null when there is no store to ask —
      *        a derivative rendition: the body alone decides, so a seekable
@@ -58,18 +61,17 @@ final readonly class FileResponseFactory
         ?StoreInterface $store,
         StreamInterface $stream,
         DeliveryOptions $options,
-        bool $inline,
         ?string $rangeHeader = null,
     ): ResponseInterface {
         $rangeable = $store instanceof RangeReadableStoreInterface
             || ($stream->isSeekable() && $stream->getSize() !== null);
 
         $response = $this->responses->createResponse()
-            ->withHeader(Header::CONTENT_TYPE, MediaType::headerSafe($options->responseMediaType))
+            ->withHeader(Header::CONTENT_TYPE, $options->responseMediaType)
             ->withHeader(
                 ContentDispositionHeader::name(),
                 ContentDispositionHeader::value(
-                    $inline ? ContentDispositionHeader::INLINE : ContentDispositionHeader::ATTACHMENT,
+                    $options->forceDownload ? ContentDispositionHeader::ATTACHMENT : ContentDispositionHeader::INLINE,
                     $options->downloadName,
                 ),
             );

@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.8.0 — 2026-12-26
+
+The last release with breaking changes before 1.0, together with core 0.11.
+
+- **Changed:** `FileResponseFactory::create()` has no `$inline`: the disposition is `DeliveryOptions::$forceDownload`, which core decides together with the type.
+- **Changed:** a stored media type that is not one is served as `application/octet-stream` and as a download, on the proxy as on a presigned URL. The proxy used to strip line breaks out of it, and answered 404 for what the PSR-7 implementation still refused.
+- **Changed:** an upload whose body stops before its end answers 400 instead of surfacing as a server error.
+- **Changed:** the params key `rasuvaeff/yii3-filestorage-web/action` is gone; nothing read it. Name `FileDownloadAction::class` in the route.
+- **Changed:** `composer.json` conflicts with `yiisoft/router` below 4 and from 5 on: `CurrentRoute` is part of the constructor of `FileDownloadAction`, and nothing stopped an install with an incompatible router.
+- Adapted to `DerivativeResolverInterface::descriptor(File, string)`.
+
 ## 0.7.0 — 2026-11-28
 
 Pre-1.0 review fixes (#24).

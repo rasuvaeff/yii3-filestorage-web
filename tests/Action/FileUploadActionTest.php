@@ -13,6 +13,7 @@ use Rasuvaeff\Understudy\Understudy;
 use Rasuvaeff\Yii3Filestorage\Exception\PolicyViolationException;
 use Rasuvaeff\Yii3Filestorage\Exception\SizeLimitExceededException;
 use Rasuvaeff\Yii3Filestorage\Exception\UnsupportedMediaTypeException;
+use Rasuvaeff\Yii3Filestorage\Exception\UploadFailedException;
 use Rasuvaeff\Yii3Filestorage\Exception\UploadSizeException;
 use Rasuvaeff\Yii3Filestorage\Exception\UploadTooLargeException;
 use Rasuvaeff\Yii3Filestorage\File;
@@ -160,6 +161,20 @@ final class FileUploadActionTest
     {
         yield 'no tmp dir' => [\UPLOAD_ERR_NO_TMP_DIR];
         yield 'cannot write' => [\UPLOAD_ERR_CANT_WRITE];
+    }
+
+    /**
+     * The body stopped before its end. That is the request's fault, not the
+     * server's: a 500 would page somebody for a dropped connection.
+     */
+    public function anUploadThatCannotBeReadIsABadRequest(): void
+    {
+        $action = $this->action(failingWith: new UploadFailedException('Could not sniff upload: the stream returned no bytes before EOF'));
+
+        $response = $action->handle($this->request($this->upload('x')));
+
+        Assert::same($response->getStatusCode(), 400);
+        Assert::string((string) $response->getBody())->contains('The upload could not be read');
     }
 
     public function aTypeRefusedByTheGroupAnswers415(): void

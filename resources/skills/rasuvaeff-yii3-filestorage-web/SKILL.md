@@ -39,9 +39,9 @@ Serving a stored file over a signed URL. Namespace
    `DeliveryPolicyRegistry` — never a second list or param in this package,
    never a binding of `ActiveMediaTypes::class`. The delivery policy chooses
    between download and display, not between safe and unsafe. Always add
-   `nosniff`. Normalize the media type once (CR, LF, NUL) *before* the
-   active-type lookup, the validator and the header — cleaning only at the
-   header lets `text/ht\r\nml` miss the list and still arrive as `text/html`.
+   `nosniff`. Take the type and the disposition from core's
+   `DeliveryOptions`, which makes a stored value that is no media type an opaque
+   download; never clean one here.
 
 5. **A `variant` token is served only through `DerivativeResolverInterface`**
    (bound by `yii3-filestorage-images`). Without a resolver, or for an unknown
@@ -71,10 +71,10 @@ Serving a stored file over a signed URL. Namespace
   `HmacProxyUrlGenerator::forScope($tenantId)` (inject the class; it is bound
   with the configured route) or enter the tenant's context first. Facades
   (`Derivatives::urlFor()`, `Srcset`, core `Storage::urlFor()`) use the
-  unpinned DI generator: `-images` 0.9+ has
-  `$derivatives->withProxyUrls($urls->forScope($tenantId))`; core 0.10+ has
-  `Storage::withProxyUrls()` (concrete class; `-db`'s `DeduplicatingStorage`
-  0.4+ too — not on `StorageInterface`).
+  unpinned DI generator: use
+  `withProxyUrls($urls->forScope($tenantId))` on them. `Storage`, `-db`'s
+  `DeduplicatingStorage` and `-images`' `ImageMetadataStorage` implement core's
+  `ProxyUrlAwareStorageInterface`; `StorageInterface` does not have it.
 - Upload size refusals: catch core's `SizeLimitExceededException`, not a list
   of classes.
 - The `route` param and the registered route must agree — one is matched, the
