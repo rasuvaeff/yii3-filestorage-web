@@ -49,7 +49,7 @@ final readonly class MemoryDerivativeResolver implements DerivativeResolverInter
     }
 
     #[Override]
-    public function descriptor(string $presetName): DerivativeDescriptor
+    public function descriptor(File $file, string $presetName): DerivativeDescriptor
     {
         $preset = $this->presets[$presetName] ?? null;
         if ($preset === null) {

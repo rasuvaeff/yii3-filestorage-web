@@ -122,18 +122,12 @@ chase them with tests that assert implementation.
   window a forward-only body by reading and discarding the prefix: that turns
   "seek to the last minute" into a full download while advertising the
   opposite.
-- **One normalizer, applied at every boundary that reads a stored media type.**
-  `Http\MediaType::headerSafe()` strips CR, LF and NUL, and it is what the
-  action calls before the `ActiveMediaTypes` lookup and the validator, and what
-  `FileResponseFactory` calls before writing `Content-Type`. Cleaning *only*
-  where the header is written left exactly one string in between:
-  `text/ht\r\nml` misses the active-type lookup, is therefore ruled inline, and
-  then reaches the client as `text/html`. The bug was two different treatments
-  of one value, not two calls to one idempotent function — the factory is
-  `@api` and is called directly, so dropping its call would move the hole into
-  the public surface. Never add a *second* normalizer, and never let a caller
-  hand the factory a media type separate from the one inside its
-  `DeliveryOptions`: two arguments that can disagree is the same bug again.
+- **The type and the disposition are core's `DeliveryOptions`, read together.**
+  Core refuses to repair a stored value that is no media type and makes the
+  file an opaque download. Never add a normaliser here, never look the type up
+  in `ActiveMediaTypes` again, and never give `FileResponseFactory` an argument
+  that repeats what the options say: two that can disagree is how
+  `text/ht\r\nml` was once ruled inline and sent as `text/html`.
 - **`ActiveMediaTypes` overrides the delivery policy, not the other way round.**
   A group configured for inline images must not become an XSS vector the day
   somebody uploads an SVG to it. SVG is the one people forget. The list comes

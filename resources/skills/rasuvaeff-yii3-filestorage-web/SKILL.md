@@ -39,9 +39,9 @@ Serving a stored file over a signed URL. Namespace
    `DeliveryPolicyRegistry` — never a second list or param in this package,
    never a binding of `ActiveMediaTypes::class`. The delivery policy chooses
    between download and display, not between safe and unsafe. Always add
-   `nosniff`. Normalize the media type once (CR, LF, NUL) *before* the
-   active-type lookup, the validator and the header — cleaning only at the
-   header lets `text/ht\r\nml` miss the list and still arrive as `text/html`.
+   `nosniff`. Take the type and the disposition from core's
+   `DeliveryOptions`, which makes a stored value that is no media type an opaque
+   download; never clean one here.
 
 5. **A `variant` token is served only through `DerivativeResolverInterface`**
    (bound by `yii3-filestorage-images`). Without a resolver, or for an unknown

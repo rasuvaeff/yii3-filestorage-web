@@ -119,7 +119,6 @@ final class FileResponseFactoryTest
             store: $this->store,
             stream: $stream,
             options: Fixtures::deliveryOptions(),
-            inline: false,
             rangeHeader: 'bytes=0-4',
         );
 
@@ -143,7 +142,6 @@ final class FileResponseFactoryTest
             store: $store,
             stream: new ForwardOnlyStream('hello world'),
             options: Fixtures::deliveryOptions(),
-            inline: false,
             rangeHeader: 'bytes=6-10',
         );
 
@@ -167,7 +165,6 @@ final class FileResponseFactoryTest
             store: $store,
             stream: new ForwardOnlyStream('hello world'),
             options: Fixtures::deliveryOptions(),
-            inline: false,
             rangeHeader: 'bytes=6-10',
         );
 
@@ -190,7 +187,6 @@ final class FileResponseFactoryTest
             store: $this->store,
             stream: $this->stream(),
             options: Fixtures::deliveryOptions(),
-            inline: false,
         );
 
         Assert::same($response->getHeaderLine('Content-Length'), '11');
@@ -203,7 +199,6 @@ final class FileResponseFactoryTest
             store: $this->store,
             stream: Fixtures::factory()->createStream(''),
             options: Fixtures::deliveryOptions(),
-            inline: false,
         );
 
         Assert::same($response->getStatusCode(), 200);
@@ -224,7 +219,6 @@ final class FileResponseFactoryTest
             store: $this->store,
             stream: $stream,
             options: Fixtures::deliveryOptions(),
-            inline: false,
             rangeHeader: 'bytes=99-200',
         );
 
@@ -240,7 +234,6 @@ final class FileResponseFactoryTest
             store: new RangeReadableStore($this->store, Fixtures::factory()),
             stream: $stream,
             options: Fixtures::deliveryOptions(),
-            inline: false,
             rangeHeader: 'bytes=6-10',
         );
 
@@ -254,8 +247,7 @@ final class FileResponseFactoryTest
             file: Fixtures::file(),
             store: $this->store,
             stream: $this->stream(),
-            options: Fixtures::deliveryOptions(),
-            inline: $inline,
+            options: Fixtures::deliveryOptions(forceDownload: !$inline),
             rangeHeader: $range,
         );
     }

@@ -97,12 +97,9 @@ weak (`W/`) — enough for `If-None-Match`, never enough for `If-Range`.
 `If-None-Match` (including `W/` and `*`) wins over `If-Modified-Since`, per RFC
 9110; `If-Modified-Since` is ignored for an attachment. `Last-Modified` and `Cache-Control` are on both the `200` and the `304`.
 
-A media type is normalized once (CR, LF and NUL stripped; empty becomes
-`application/octet-stream`) before it is looked up in `ActiveMediaTypes`, put
-in the ETag or written to `Content-Type` — deciding on the raw value and
-cleaning only at the header is how `text/ht\r\nml` gets served inline as
-`text/html`. Anything the PSR-7 implementation still refuses is a 404, like
-every other failure.
+The type and the disposition are core's `DeliveryOptions`: a stored value that
+is not a media type is `application/octet-stream` and a download, never cleaned
+into another type.
 
 ### `Url\HmacProxyUrlGenerator` (`ProxyUrlGeneratorInterface`)
 
@@ -149,8 +146,8 @@ stores via `Storage::add()`. 201 + JSON (`id`, `originalName`, `size`,
 `mimeType`). 413: anything implementing core's `SizeLimitExceededException`
 (`UploadSizeException`, `UploadTooLargeException`, a store's own), PHP size
 errors. 415:
-`UnsupportedMediaTypeException`. 400: other `PolicyViolationException`, bad
-request shape. 500: `UPLOAD_ERR_NO_TMP_DIR`/`UPLOAD_ERR_CANT_WRITE`.
+`UnsupportedMediaTypeException`. 400: other `PolicyViolationException`, an upload that
+cannot be read (`UploadFailedException`), bad request shape. 500: `UPLOAD_ERR_NO_TMP_DIR`/`UPLOAD_ERR_CANT_WRITE`.
 
 ### `Validation\FileRule` / `FileRuleHandler` (yiisoft/validator)
 
@@ -181,7 +178,6 @@ $factory->create(
     ?StoreInterface $store,   // null: no store to ask — a rendition; ranges come from the body when seekable
     StreamInterface $stream,
     DeliveryOptions $options,
-    bool $inline,
     ?string $rangeHeader = null,
 ): ResponseInterface;
 ```

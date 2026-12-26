@@ -14,6 +14,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 use Rasuvaeff\Yii3Filestorage\Exception\PolicyViolationException;
 use Rasuvaeff\Yii3Filestorage\Exception\SizeLimitExceededException;
 use Rasuvaeff\Yii3Filestorage\Exception\UnsupportedMediaTypeException;
+use Rasuvaeff\Yii3Filestorage\Exception\UploadFailedException;
 use Rasuvaeff\Yii3Filestorage\File;
 use Rasuvaeff\Yii3Filestorage\StorageInterface;
 use Rasuvaeff\Yii3Filestorage\Upload;
@@ -106,6 +107,10 @@ final readonly class FileUploadAction implements RequestHandlerInterface
             // spool cap, a store refusing mid-write. Listing classes here is
             // how a new one turned into a 400 or a 500.
             return $this->error(Status::PAYLOAD_TOO_LARGE, 'The upload exceeds the group\'s size limit');
+        } catch (UploadFailedException) {
+            // The body stopped before its end, or PHP refused it: the request
+            // was not delivered whole.
+            return $this->error(Status::BAD_REQUEST, 'The upload could not be read');
         } catch (UnsupportedMediaTypeException $e) {
             return $this->error(Status::UNSUPPORTED_MEDIA_TYPE, $e->getMessage());
         } catch (PolicyViolationException $e) {

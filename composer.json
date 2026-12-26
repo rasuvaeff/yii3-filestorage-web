@@ -49,6 +49,9 @@
         "yiisoft/router-fastroute": "^4.0",
         "yiisoft/test-support": "^3.1"
     },
+    "conflict": {
+        "yiisoft/router": "<4.0 || >=5.0"
+    },
     "suggest": {
         "yiisoft/router": "Route-argument fallback for the download token: the router keeps matched arguments in CurrentRoute and never copies them into the request"
     },

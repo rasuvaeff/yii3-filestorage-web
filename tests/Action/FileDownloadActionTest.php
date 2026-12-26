@@ -1108,8 +1108,9 @@ final class FileDownloadActionTest
     /**
      * The interior CRLF is the one media type that used to reach the client as
      * active content served inline: the disposition was decided on the raw
-     * value, which misses the active-type lookup, and the header was cleaned
-     * only on the way out. Both ends read the same normalized value now.
+     * value and the header was cleaned only on the way out. Core's options
+     * carry both now, and a stored value that is no media type is an opaque
+     * download.
      */
     public function aCrlfMediaTypeCannotSmuggleActiveContentInline(): void
     {
@@ -1118,7 +1119,7 @@ final class FileDownloadActionTest
 
         $response = $action->handle(Fixtures::request($this->tokenFor('smuggled')));
 
-        Assert::same($response->getHeaderLine('Content-Type'), 'text/html');
+        Assert::same($response->getHeaderLine('Content-Type'), 'application/octet-stream');
         Assert::string($response->getHeaderLine('Content-Disposition'))->contains('attachment');
         Assert::same($response->getHeaderLine('X-Content-Type-Options'), 'nosniff');
     }
@@ -1175,28 +1176,18 @@ final class FileDownloadActionTest
     }
 
     /**
-     * Normalization strips what splits a header, not everything a strict PSR-7
-     * implementation refuses. What is left throws from `withHeader()`, and that
-     * is a 404 too.
+     * A value a strict PSR-7 implementation refuses in a header was a 404 for
+     * a file that exists. It is no media type, so it never gets that far.
      */
-    public function aMediaTypeThePsr7ImplementationRefusesIsNotFound(): void
+    public function aMediaTypeUnfitForAHeaderIsAnOpaqueDownload(): void
     {
         $this->files->add(Fixtures::file('control-char', mimeType: "text/\x01plain"));
 
         $response = $this->action->handle(Fixtures::request($this->tokenFor('control-char')));
 
-        Assert::same($response->getStatusCode(), 404);
-        Assert::same($response->getHeaderLine('Cache-Control'), 'no-store');
-
-        // The media type is the only difference: the same row, the same bytes,
-        // a type the implementation accepts. Without this the test would pass
-        // just as well on a missing object, which is a different 404.
-        $this->files->add(Fixtures::file('control-char', mimeType: 'text/plain'));
-
-        Assert::same(
-            $this->action->handle(Fixtures::request($this->tokenFor('control-char')))->getStatusCode(),
-            200,
-        );
+        Assert::same($response->getStatusCode(), 200);
+        Assert::same($response->getHeaderLine('Content-Type'), 'application/octet-stream');
+        Assert::string($response->getHeaderLine('Content-Disposition'))->contains('attachment');
     }
 
     /**
