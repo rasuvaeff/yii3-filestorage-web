@@ -71,10 +71,10 @@ Serving a stored file over a signed URL. Namespace
   `HmacProxyUrlGenerator::forScope($tenantId)` (inject the class; it is bound
   with the configured route) or enter the tenant's context first. Facades
   (`Derivatives::urlFor()`, `Srcset`, core `Storage::urlFor()`) use the
-  unpinned DI generator: `-images` 0.9+ has
-  `$derivatives->withProxyUrls($urls->forScope($tenantId))`; core 0.10+ has
-  `Storage::withProxyUrls()` (concrete class; `-db`'s `DeduplicatingStorage`
-  0.4+ too — not on `StorageInterface`).
+  unpinned DI generator: use
+  `withProxyUrls($urls->forScope($tenantId))` on them. `Storage`, `-db`'s
+  `DeduplicatingStorage` and `-images`' `ImageMetadataStorage` implement core's
+  `ProxyUrlAwareStorageInterface`; `StorageInterface` does not have it.
 - Upload size refusals: catch core's `SizeLimitExceededException`, not a list
   of classes.
 - The `route` param and the registered route must agree — one is matched, the

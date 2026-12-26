@@ -21,7 +21,7 @@ action that serves them without any of the ways this usually goes wrong.
 ## Requirements
 
 - PHP 8.3+
-- `rasuvaeff/yii3-filestorage` ^0.10, plus a store backend
+- `rasuvaeff/yii3-filestorage` ^0.11, plus a store backend
 - `rasuvaeff/yii3-filestorage-db` — for `ScopedFileResolverInterface`, which
   this package needs and does not provide
 - `yiisoft/http` ^1.2, a PSR-17 implementation and a PSR-20 clock
@@ -138,7 +138,7 @@ authoritative checks still run in `Storage::add()`, because a client's
 
 `Derivatives::urlFor()` in `rasuvaeff/yii3-filestorage-images` mints variant
 tokens for the same private-store reason the core mints original ones. This
-package serves them: install `-images` (0.9+ on core ^0.10) and the core's
+package serves them: install `-images` (0.11+) and the core's
 `DerivativeResolverInterface` contract gets an implementation (`Derivatives`
 itself), which the action picks up as an optional dependency — the wiring needs
 nothing beyond installing both packages.
@@ -230,7 +230,7 @@ take `ProxyUrlGeneratorInterface` from the container, unpinned:
 | Facade | Scope-pinned link outside a request |
 |---|---|
 | `Derivatives::urlFor()`, `Srcset::for()` (`yii3-filestorage-images` 0.9+) | `$derivatives->withProxyUrls($this->urls->forScope($tenantId))` — the same facade minting through the pinned generator; pass that facade to `Srcset::for()` |
-| core `Storage::urlFor()` | `$storage->withProxyUrls($this->urls->forScope($tenantId))->urlFor($file)` — on the concrete `Storage` (core 0.10+) and on `-db`'s `DeduplicatingStorage` (0.4+), not on `StorageInterface`; or call the pinned generator directly, as above |
+| core `Storage::urlFor()` | `$storage->withProxyUrls($this->urls->forScope($tenantId))->urlFor($file)` — on any facade that implements core's `Url\ProxyUrlAwareStorageInterface`: `Storage`, `-db`'s `DeduplicatingStorage`, `-images`' `ImageMetadataStorage`, stacked or not; or call the pinned generator directly, as above |
 
 The alternative is entering the tenant's context in the job so the provider
 answers it — then every facade works unchanged.

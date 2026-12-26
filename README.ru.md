@@ -21,7 +21,7 @@ HTTP-половина [`rasuvaeff/yii3-filestorage`](https://github.com/rasuvaef
 ## Требования
 
 - PHP 8.3+
-- `rasuvaeff/yii3-filestorage` ^0.10 плюс backend хранилища
+- `rasuvaeff/yii3-filestorage` ^0.11 плюс backend хранилища
 - `rasuvaeff/yii3-filestorage-db` — ради `ScopedFileResolverInterface`, который
   нужен этому пакету и которого он не предоставляет
 - `yiisoft/http` ^1.2, реализация PSR-17 и PSR-20-часы
@@ -139,7 +139,7 @@ FileUploadAction::class => static fn (StorageInterface $storage, ...) =>
 
 `Derivatives::urlFor()` из `rasuvaeff/yii3-filestorage-images` выпускает
 variant-токены по той же причине, что и ядро для оригиналов. Этот пакет их
-отдаёт: установите `-images` (0.9+ на ядре ^0.10), и контракт
+отдаёт: установите `-images` (0.11+), и контракт
 `DerivativeResolverInterface` из ядра получит реализацию (сам фасад
 `Derivatives`), которую экшен подхватывает как опциональную зависимость —
 проводки помимо установки двух пакетов не нужно.
@@ -231,7 +231,7 @@ final readonly class SendInvoiceEmail
 | Фасад | Ссылка с закреплённым scope вне запроса |
 |---|---|
 | `Derivatives::urlFor()`, `Srcset::for()` (`yii3-filestorage-images` 0.9+) | `$derivatives->withProxyUrls($this->urls->forScope($tenantId))` — тот же фасад, выпускающий ссылки через закреплённый генератор; этот фасад и передавайте в `Srcset::for()` |
-| `Storage::urlFor()` ядра | `$storage->withProxyUrls($this->urls->forScope($tenantId))->urlFor($file)` — у конкретного `Storage` (ядро 0.10+) и у `DeduplicatingStorage` из `-db` (0.4+), но не у `StorageInterface`; или вызывайте закреплённый генератор напрямую, как выше |
+| `Storage::urlFor()` ядра | `$storage->withProxyUrls($this->urls->forScope($tenantId))->urlFor($file)` — у любого фасада, реализующего `Url\ProxyUrlAwareStorageInterface` ядра: `Storage`, `DeduplicatingStorage` из `-db`, `ImageMetadataStorage` из `-images`, в том числе вложенных друг в друга; или вызывайте закреплённый генератор напрямую, как выше |
 
 Альтернатива — войти в контекст тенанта внутри задачи, чтобы провайдер его
 вернул; тогда все фасады работают без изменений.
