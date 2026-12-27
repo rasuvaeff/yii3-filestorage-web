@@ -16,12 +16,13 @@ action that serves them without any of the ways this usually goes wrong.
 > Using an AI coding assistant? [llms.txt](llms.txt) contains a compact API reference you can share with the model.
 > Projects using the [llm/skills](https://github.com/roxblnfk/skills) Composer plugin also get this package's agent skill synced into `.agents/skills/` automatically on install.
 
-**Status: `0.x`.**
+**Stable: SemVer from 1.0.** What is marked `@api` changes incompatibly only in a
+major version.
 
 ## Requirements
 
 - PHP 8.3+
-- `rasuvaeff/yii3-filestorage` ^0.11, plus a store backend
+- `rasuvaeff/yii3-filestorage` ^1.0, plus a store backend
 - `rasuvaeff/yii3-filestorage-db` — for `ScopedFileResolverInterface`, which
   this package needs and does not provide
 - `yiisoft/http` ^1.2, a PSR-17 implementation and a PSR-20 clock

@@ -9,7 +9,7 @@ Namespace `Rasuvaeff\Yii3FilestorageWeb\`. PHP 8.3–8.5.
 composer require rasuvaeff/yii3-filestorage-web
 ```
 
-Requires `rasuvaeff/yii3-filestorage` ^0.11.
+Requires `rasuvaeff/yii3-filestorage` ^1.0.
 
 Binds `SigningKeyRing`, `UrlSignerInterface`, `HmacProxyUrlGenerator` (by class,
 for `forScope()`), `ProxyUrlGeneratorInterface` (the same instance),

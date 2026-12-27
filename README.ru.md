@@ -16,12 +16,13 @@ HTTP-половина [`rasuvaeff/yii3-filestorage`](https://github.com/rasuvaef
 > Используете AI-ассистента? [llms.txt](llms.txt) — компактный справочник по API, который можно отдать модели.
 > Проекты с Composer-плагином [llm/skills](https://github.com/roxblnfk/skills) получают skill пакета в `.agents/skills/` автоматически при установке.
 
-**Статус: `0.x`.**
+**Стабильно: SemVer с 1.0.** Помеченное `@api` меняется несовместимо только в
+мажорной версии.
 
 ## Требования
 
 - PHP 8.3+
-- `rasuvaeff/yii3-filestorage` ^0.11 плюс backend хранилища
+- `rasuvaeff/yii3-filestorage` ^1.0 плюс backend хранилища
 - `rasuvaeff/yii3-filestorage-db` — ради `ScopedFileResolverInterface`, который
   нужен этому пакету и которого он не предоставляет
 - `yiisoft/http` ^1.2, реализация PSR-17 и PSR-20-часы
